@@ -316,6 +316,15 @@ class ReleasePrCommandTest extends TestCase
         $this->assertSame([], $this->fetches);
     }
 
+    public function test_a_pre_release_without_its_hyphen_gets_a_correction(): void
+    {
+        $this->pulls = [['number' => 7, 'body' => self::body(['open-telemetry/sdk-configuration=1.0.0RC1'])]];
+
+        $this->assertSame(Command::FAILURE, $this->run_command());
+
+        $this->assertStringContainsString('Not valid: open-telemetry/sdk-configuration=1.0.0RC1 (did you mean open-telemetry/sdk-configuration=1.0.0-RC1?)', $this->tester->getDisplay());
+    }
+
     public function test_errors_are_annotated_under_github_actions(): void
     {
         $this->pulls = [['number' => 7, 'body' => ''], ['number' => 8, 'body' => '']];
@@ -489,7 +498,7 @@ class ReleasePrCommandTest extends TestCase
     {
         $this->assertSame(Command::SUCCESS, $this->run_command(['--repository' => 'open-telemetry/opentelemetry-php-contrib']));
 
-        $this->assertStringContainsString('Then rebuild it.', $this->sent('POST', 'https://api.github.com/repos/open-telemetry/opentelemetry-php-contrib/pulls')['body'] ?? '');
+        $this->assertStringContainsString("Then tick Open a release PR on the release dashboard issue, as saving doesn't rebuild it.", $this->sent('POST', 'https://api.github.com/repos/open-telemetry/opentelemetry-php-contrib/pulls')['body'] ?? '');
     }
 
     public function test_tags_on_merge_says_the_merge_tags_the_release(): void

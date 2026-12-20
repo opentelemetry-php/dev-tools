@@ -124,7 +124,13 @@ class ReleasePrCommand extends AbstractReleaseCommand
         }
         $invalid = $overrides->invalid();
         if ($invalid !== []) {
-            return $this->fail('Each override must be <package>=<version|skip>. Not valid: ' . implode(', ', $invalid));
+            $listed = array_map(static function (string $line): string {
+                $fixed = Overrides::corrected($line);
+
+                return $fixed === null ? $line : "{$line} (did you mean {$fixed}?)";
+            }, $invalid);
+
+            return $this->fail('Each override must be <package>=<version|skip>. Not valid: ' . implode(', ', $listed));
         }
 
         $json = new CapturedOutput($this->output);

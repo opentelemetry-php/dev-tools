@@ -80,6 +80,20 @@ class OverridesTest extends TestCase
         $this->assertSame([], $overrides->invalid());
     }
 
+    public function test_corrected_adds_the_hyphen_before_a_pre_release(): void
+    {
+        $this->assertSame('api=1.0.0-RC1', Overrides::corrected('api=1.0.0RC1'));
+        $this->assertSame('open-telemetry/sdk=2.0.0-beta.1', Overrides::corrected('open-telemetry/sdk=2.0.0beta.1'));
+    }
+
+    public function test_corrected_is_null_without_a_correction(): void
+    {
+        $this->assertNull(Overrides::corrected('api=1.2.0'));
+        $this->assertNull(Overrides::corrected('api=1.0.0-RC1'));
+        $this->assertNull(Overrides::corrected('api=banana'));
+        $this->assertNull(Overrides::corrected('$(id)=1.0.0RC1'));
+    }
+
     public function test_overrides_with_the_same_lines_are_equal(): void
     {
         $a = Overrides::fromBody("Old\n```overrides\napi=1.2.0\n```\n");

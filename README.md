@@ -335,7 +335,7 @@ vendor/bin/otel release:prep --set=open-telemetry/sdk=2.0.0
 | `--filter` | Only packages whose prefix matches |
 | `--dry-run` | Report the suggestions without writing anything |
 | `--date` | Release date as `YYYY-MM-DD` (default: today) |
-| `--set=<package>=<version\|skip>` | Release a package as this version, or not at all, without prompting. Repeatable. The package is the composer name or the split repository name. |
+| `--set=<package>=<version\|skip>` | Release a package as this version, or not at all, without prompting. Repeatable. The package is the composer name, or the split repository with or without its organization. |
 | `--format` | `text` (default), `markdown` for a pull request description, `json`, or `dashboard` for an issue body |
 | `--tracker` | With `--format=dashboard`, the `<org>/<project>` whose issue tracker holds the dashboard (default: the monorepo) |
 | `-n`, `--no-interaction` | Accept every suggestion without prompting |
@@ -599,8 +599,9 @@ parent, so `Built-On` then names a commit that is not the parent.
 ### Change a version with the overrides block
 
 The description ends with a block of overrides, one `<package>=<version|skip>` per line. The package
-is the composer name or the split repository name. Each line goes to `release:prep` as a `--set`
-value.
+is the composer name, or the split repository with or without its organization, as the table shows
+it. A pre-release has a hyphen before its suffix, as in `1.0.0-RC1`. Each line goes to
+`release:prep` as a `--set` value.
 
 ````markdown
 ```overrides
@@ -610,7 +611,8 @@ open-telemetry/exporter-zipkin=skip
 ````
 
 The description is untrusted text, so each line must match a strict pattern before it is used, and
-it is passed as an argument, never through a shell. An invalid line fails the run and is named.
+it is passed as an argument, never through a shell. An invalid line fails the run and is named. A
+pre-release without its hyphen, such as `1.0.0RC1`, is named with the corrected line.
 
 A workflow that runs on edits to the description passes `--rebuild-only`. The command then does
 nothing unless the pull request is open and its head commit was not built with the overrides in its
