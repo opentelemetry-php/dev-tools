@@ -41,7 +41,8 @@ final class ReleaseDescription
         ### Change a version
 
         Edit this description, with one `<package>=<version|skip>` per line in the block below. The
-        package is the composer name or the split repository name.
+        package is a name from the table above, or its composer name. A pre-release has a hyphen
+        before its suffix, as in `sdk=2.0.0-RC1`.
         MD . "\n";
     private const MERGE = <<<'MD'
 
@@ -97,7 +98,7 @@ final class ReleaseDescription
         }
 
         $body .= self::CHANGE;
-        $body .= ($this->rebuildsOnEdit ? 'Saving rebuilds the pull request with them.' : 'Then rebuild it.') . "\n\n";
+        $body .= ($this->rebuildsOnEdit ? 'Saving rebuilds the pull request with them.' : "Then tick Open a release PR on the release dashboard issue, as saving doesn't rebuild it.") . "\n\n";
         $body .= Overrides::FENCE . "\n" . implode('', array_map(static fn (string $line): string => "{$line}\n", $overrides->lines)) . "```\n";
 
         return $body . ($this->tagsOnMerge ? self::MERGE_TAGS : self::MERGE);

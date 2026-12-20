@@ -141,6 +141,14 @@ class ReleasePrepCommandTest extends TestCase
         $this->assertStringContainsString('## 1.20.0 - 2026-11-03', $this->changelog('src/SDK'));
     }
 
+    public function test_set_accepts_the_split_repository_with_its_organization(): void
+    {
+        $this->monorepo(['src/SDK' => ['sdk', self::FIXED]]);
+
+        $this->assertSame(Command::SUCCESS, $this->prep(['--set' => ['opentelemetry-php/sdk=1.20.0']], ['interactive' => false]));
+        $this->assertStringContainsString('## 1.20.0 - 2026-11-03', $this->changelog('src/SDK'));
+    }
+
     public function test_set_accepts_the_composer_name_from_the_package(): void
     {
         $this->monorepo(['src/Instrumentation/Laravel' => ['opentelemetry-auto-laravel', self::FIXED]]);
@@ -173,6 +181,15 @@ class ReleasePrepCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $this->prep(['--set' => ['api=banana']], ['interactive' => false]));
         $this->assertStringContainsString('banana', $this->tester->getDisplay());
+        $this->assertSame(self::FIXED, $this->changelog('src/API'));
+    }
+
+    public function test_set_with_a_pre_release_without_its_hyphen_gets_a_correction(): void
+    {
+        $this->monorepo(['src/API' => ['api', self::FIXED]]);
+
+        $this->assertSame(Command::FAILURE, $this->prep(['--set' => ['api=1.0.0RC1']], ['interactive' => false]));
+        $this->assertStringContainsString('got "api=1.0.0RC1". Did you mean "api=1.0.0-RC1"?', $this->tester->getDisplay());
         $this->assertSame(self::FIXED, $this->changelog('src/API'));
     }
 

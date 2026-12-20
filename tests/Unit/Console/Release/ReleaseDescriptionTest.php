@@ -38,7 +38,8 @@ class ReleaseDescriptionTest extends TestCase
             ### Change a version
 
             Edit this description, with one `<package>=<version|skip>` per line in the block below. The
-            package is the composer name or the split repository name.
+            package is a name from the table above, or its composer name. A pre-release has a hyphen
+            before its suffix, as in `sdk=2.0.0-RC1`.
             Saving rebuilds the pull request with them.
 
             ```overrides
@@ -176,7 +177,7 @@ class ReleaseDescriptionTest extends TestCase
         $body = (new ReleaseDescription('open-telemetry/opentelemetry-php-contrib', self::SHA, false))
             ->render(self::MARKDOWN, self::prep(), '', new Overrides());
 
-        $this->assertStringContainsString("split repository name.\nThen rebuild it.\n\n```overrides\n```\n", $body);
+        $this->assertStringContainsString("as in `sdk=2.0.0-RC1`.\nThen tick Open a release PR on the release dashboard issue, as saving doesn't rebuild it.\n\n```overrides\n```\n", $body);
         $this->assertStringStartsWith('Releases [open-telemetry/opentelemetry-php-contrib](https://github.com/open-telemetry/opentelemetry-php-contrib) from `main` at [841cc9a](https://github.com/open-telemetry/opentelemetry-php-contrib/commit/' . self::SHA . ").\n", $body);
     }
 

@@ -8,6 +8,7 @@ use Composer\Semver\VersionParser;
 use InvalidArgumentException;
 use OpenTelemetry\DevTools\Console\Release\Dashboard;
 use OpenTelemetry\DevTools\Console\Release\GitHub;
+use OpenTelemetry\DevTools\Console\Release\Overrides;
 use OpenTelemetry\DevTools\Console\Release\PrepEntry;
 use OpenTelemetry\DevTools\Package\Changelog\ChangelogException;
 use OpenTelemetry\DevTools\Package\Changelog\ChangelogLinks;
@@ -375,7 +376,8 @@ class ReleasePrepCommand extends AbstractReleaseCommand
         foreach ($set as $item) {
             [$name, $version] = array_pad(explode('=', $item, 2), 2, '');
             if ($name === '' || ($version !== self::SKIP && preg_match(self::VERSION_PATTERN, $version) !== 1)) {
-                $this->output->writeln(sprintf('<error>--set expects <package>=<version|skip>, got "%s"</error>', $item));
+                $fixed = Overrides::corrected($item);
+                $this->output->writeln(sprintf('<error>--set expects <package>=<version|skip>, got "%s".%s</error>', $item, $fixed === null ? '' : " Did you mean \"{$fixed}\"?"));
 
                 return null;
             }
@@ -394,6 +396,7 @@ class ReleasePrepCommand extends AbstractReleaseCommand
         $names = [];
         foreach ($entries as $entry) {
             $names[] = $entry->repository->downstream->project;
+            $names[] = (string) $entry->repository->downstream;
             $names[] = $entry->package;
         }
 
@@ -600,7 +603,7 @@ class ReleasePrepCommand extends AbstractReleaseCommand
 
         $latest = $this->get_latest_release($repository)?->version;
         $entry->latest = $latest;
-        $override = $overrides[$project] ?? $overrides[$entry->package] ?? null;
+        $override = $overrides[$project] ?? $overrides[(string) $repository->downstream] ?? $overrides[$entry->package] ?? null;
 
         if ($override === self::SKIP) {
             $entry->forced = true;

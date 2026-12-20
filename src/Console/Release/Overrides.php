@@ -64,6 +64,18 @@ final class Overrides
         return array_values(array_filter($this->lines, static fn (string $line): bool => preg_match(self::LINE, $line) !== 1));
     }
 
+    /**
+     * $line with the hyphen a pre-release needs, as in `api=1.0.0-RC1` for `api=1.0.0RC1`, or null
+     * when that does not make it valid. Composer would accept the version without the hyphen, but
+     * the tag is made from the version as written, so it is suggested rather than added.
+     */
+    public static function corrected(string $line): ?string
+    {
+        $fixed = (string) preg_replace('/^([^=]+=[0-9]+\.[0-9]+\.[0-9]+)([A-Za-z])/', '$1-$2', $line);
+
+        return $fixed !== $line && preg_match(self::LINE, $fixed) === 1 ? $fixed : null;
+    }
+
     public function equals(self $other): bool
     {
         return $this->lines === $other->lines;
